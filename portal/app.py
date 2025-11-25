@@ -121,6 +121,41 @@ def download_course_audio(week):
 
 
 ## REPLACE ME! NEW TEACHING PLAN
+@app.route('/new_teaching_plan', methods=['POST'])
+def new_teaching_plan():
+    try:
+       
+        # Get data from Pub/Sub message delivered via Eventarc
+        envelope = request.get_json()
+        if not envelope:
+            return jsonify({'error': 'No Pub/Sub message received'}), 400
+
+        if not isinstance(envelope, dict) or 'message' not in envelope:
+            return jsonify({'error': 'Invalid Pub/Sub message format'}), 400
+
+        pubsub_message = envelope['message']
+        print(f"data: {pubsub_message['data']}")
+
+        data = pubsub_message['data']
+        data_str = base64.b64decode(data).decode('utf-8')
+        data = json.loads(data_str)
+
+        teaching_plan = data['teaching_plan']
+
+        print(f"File content: {teaching_plan}")
+
+        with open("teaching_plan.txt", "w") as f:
+            f.write(teaching_plan)
+
+        print(f"Teaching plan saved to local file: teaching_plan.txt")
+
+        return jsonify({'message': 'File processed successfully'})
+
+
+    except Exception as e:
+        print(f"Error processing file: {e}")
+        return jsonify({'error': 'Error processing file'}), 500
+
         
 ## REPLACE ME! RENDER ASSIGNMENT
 
